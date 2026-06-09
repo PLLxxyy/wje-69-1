@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>花店预约系统</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>FlowerShop 花店预约系统</h1>
+  <p>精选花艺 · 用心服务</p>
+</header>
+<div class="container">
+  <nav>
+    <button class="active" onclick="switchTab('booking')">预约下单</button>
+    <button onclick="switchTab('admin')">管理后台</button>
+    <button onclick="switchTab('notifications')">我的通知</button>
+  </nav>
+
+  <!-- Customer Booking -->
+  <div id="tab-booking">
+    <div class="card">
+      <h2>预约花束</h2>
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="form-row">
+          <div class="form-group"><label>姓名 *</label><input type="text" name="customer_name" required placeholder="请输入姓名"></div>
+          <div class="form-group"><label>手机号 *</label><input type="tel" name="phone" required placeholder="请输入手机号"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>预约日期 *</label><input type="date" name="book_date" required></div>
+          <div class="form-group"><label>用途 *</label>
+            <select name="purpose" required>
+              <option value="">请选择</option>
+              <option value="wedding">婚礼</option>
+              <option value="opening">开业</option>
+              <option value="birthday">生日</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>预算下限 (元)</label><input type="number" name="budget_min" min="0" placeholder="如 200"></div>
+          <div class="form-group"><label>预算上限 (元)</label><input type="number" name="budget_max" min="0" placeholder="如 800"></div>
+        </div>
+        <div class="form-group"><label>特殊要求</label><textarea name="requirements" rows="3" placeholder="如花材偏好、颜色要求、配送地址等"></textarea></div>
+        <button type="submit" class="btn-submit">提交预约</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="tab-admin" class="hidden">
+    <div class="card">
+      <h2>日历视图</h2>
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)">上月</button>
+        <h3 id="calTitle"></h3>
+        <button onclick="changeMonth(1)">下月</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span><i class="dot dot-wedding"></i> 婚礼</span>
+        <span><i class="dot dot-opening"></i> 开业</span>
+        <span><i class="dot dot-birthday"></i> 生日</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>下周预约量预测</h2>
+      <div class="analytics-bar" id="analyticsBar"></div>
+      <div class="legend" style="margin-top:8px">
+        <span><i class="dot dot-wedding"></i> 婚礼</span>
+        <span><i class="dot dot-opening"></i> 开业</span>
+        <span><i class="dot dot-birthday"></i> 生日</span>
+      </div>
+    </div>
+    <div class="card" id="dayDetailCard" style="display:none">
+      <h2 id="dayDetailTitle">当日订单</h2>
+      <div class="order-list" id="dayOrderList"></div>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div id="tab-notifications" class="hidden">
+    <div class="card">
+      <h2>查询通知</h2>
+      <div class="form-row" style="align-items:flex-end">
+        <div class="form-group"><label>手机号</label><input type="tel" id="notifPhone" placeholder="输入预约手机号"></div>
+        <div class="form-group"><button class="btn-submit" style="width:auto;padding:10px 24px" onclick="checkNotifications()">查询</button></div>
+      </div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="detail-overlay hidden" id="dayOverlay" onclick="if(event.target===this)closeDayDetail()">
+  <div class="detail-panel">
+    <button class="close-btn" onclick="closeDayDetail()">&times;</button>
+    <h2 id="overlayTitle" style="margin-bottom:16px;font-size:18px"></h2>
+    <div id="overlayOrders"></div>
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>

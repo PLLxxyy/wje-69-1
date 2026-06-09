@@ -1,0 +1,74 @@
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#fef9f4;--card:#fff;--primary:#e8734a;--primary-light:#fce8e0;--wedding:#e74c3c;--opening:#d4a017;--birthday:#e991c9;--pending:#999;--making:#3498db;--shipping:#f39c12;--done:#27ae60;--shadow:0 2px 12px rgba(0,0,0,.08);--radius:10px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:#333;line-height:1.6;min-height:100vh}
+.container{max-width:1100px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,#e8734a,#d4547a);color:#fff;padding:20px 0;text-align:center;border-radius:0 0 20px 20px;margin-bottom:24px}
+header h1{font-size:28px;font-weight:700;letter-spacing:2px}
+header p{opacity:.85;margin-top:4px;font-size:14px}
+nav{display:flex;gap:8px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+nav button{padding:10px 24px;border:2px solid var(--primary);background:transparent;color:var(--primary);border-radius:24px;cursor:pointer;font-size:15px;font-weight:600;transition:.2s}
+nav button.active,nav button:hover{background:var(--primary);color:#fff}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px}
+.card h2{font-size:18px;margin-bottom:16px;color:#444;border-left:4px solid var(--primary);padding-left:10px}
+/* Calendar */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-header h3{font-size:20px}
+.cal-header button{background:var(--primary-light);border:1px solid var(--primary);color:var(--primary);padding:6px 16px;border-radius:6px;cursor:pointer;font-size:14px}
+.cal-header button:hover{background:var(--primary);color:#fff}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid .weekday{font-weight:700;color:#888;padding:6px;font-size:13px}
+.cal-day{border-radius:8px;padding:6px 4px;min-height:70px;cursor:pointer;transition:.15s;border:2px solid transparent;font-size:13px;position:relative}
+.cal-day:hover{border-color:var(--primary);transform:scale(1.03)}
+.cal-day.today{border-color:var(--primary);background:var(--primary-light)}
+.cal-day.near-deadline{background:#ffe0e0;border-color:var(--wedding);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.3)}50%{box-shadow:0 0 0 6px rgba(231,76,60,0)}}
+.cal-day .day-num{font-weight:700;font-size:15px}
+.cal-day .count{font-size:11px;color:#666;margin-top:2px}
+.cal-day .dots{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;margin-top:3px}
+.cal-day .dot{width:7px;height:7px;border-radius:50%}
+.dot-wedding{background:var(--wedding)}.dot-opening{background:var(--opening)}.dot-birthday{background:var(--birthday)}
+/* Order list */
+.order-list{max-height:420px;overflow-y:auto}
+.order-card{border:1px solid #eee;border-radius:8px;padding:14px;margin-bottom:10px;transition:.15s;position:relative}
+.order-card:hover{box-shadow:var(--shadow)}
+.order-card.wedding{border-left:4px solid var(--wedding)}
+.order-card.opening{border-left:4px solid var(--opening)}
+.order-card.birthday{border-left:4px solid var(--birthday)}
+.order-meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:13px;color:#666}
+.order-meta .name{font-weight:700;color:#333;font-size:15px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;color:#fff}
+.badge-pending{background:var(--pending)}.badge-making{background:var(--making)}.badge-shipping{background:var(--shipping)}.badge-done{background:var(--done)}
+.badge-wedding{background:var(--wedding)}.badge-opening{background:var(--opening)}.badge-birthday{background:var(--birthday)}
+.order-actions{display:flex;gap:6px;margin-top:10px}
+.order-actions button{padding:5px 14px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;color:#fff;transition:.15s}
+.btn-confirm{background:var(--done)}.btn-confirm:hover{background:#1e8449}
+.btn-reject{background:var(--wedding)}.btn-reject:hover{background:#c0392b}
+.btn-making{background:var(--making)}.btn-shipping{background:var(--shipping)}.btn-done-btn{background:var(--done)}
+/* Form */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:600;margin-bottom:4px;font-size:14px;color:#555}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;transition:.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-submit{width:100%;padding:12px;background:linear-gradient(135deg,var(--primary),#d4547a);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;transition:.2s}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,115,74,.4)}
+.toast{position:fixed;top:20px;right:20px;padding:14px 24px;background:var(--done);color:#fff;border-radius:10px;font-weight:600;z-index:999;opacity:0;transform:translateY(-20px);transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{background:var(--wedding)}
+/* Analytics */
+.analytics-bar{display:flex;gap:4px;align-items:flex-end;height:140px;margin-top:12px;padding:0 8px}
+.analytics-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.analytics-col .bar{width:100%;min-height:4px;border-radius:4px 4px 0 0;transition:.3s}
+.analytics-col .label{font-size:11px;color:#888;white-space:nowrap}
+.analytics-col .val{font-size:13px;font-weight:700;color:#555}
+.legend{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:12px;color:#666}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center}
+.detail-panel{background:#fff;border-radius:16px;max-width:600px;width:95%;max-height:85vh;overflow-y:auto;padding:24px;position:relative}
+.detail-panel .close-btn{position:absolute;top:12px;right:16px;background:none;border:none;font-size:24px;cursor:pointer;color:#999}
+.hidden{display:none}
+/* Notifications */
+.notif-list .notif-item{padding:10px 14px;border-radius:8px;margin-bottom:8px;background:#f0f9f0;border:1px solid #d4edda;font-size:14px}
+.notif-item .notif-date{font-weight:700;color:#333}
+.status-select{padding:4px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;background:#fff}
