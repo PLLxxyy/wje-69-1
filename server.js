@@ -131,12 +131,22 @@ app.put('/api/orders/:id', (req, res) => {
   }
   const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id);
   if (!order) return res.status(404).json({ error: '订单不存在' });
+  if (order.status === 'pending') {
+    return res.status(400).json({ error: '待确认订单请先确认或拒绝，确认后才能编辑信息' });
+  }
+  const oldDate = order.book_date;
   db.prepare(`UPDATE orders SET customer_name = ?, phone = ?, book_date = ?, purpose = ?, budget_min = ?, budget_max = ?, requirements = ? WHERE id = ?`).run(
     customer_name, phone, book_date, purpose,
     budget_min || 0, budget_max || 0, requirements || '',
     req.params.id
   );
-  res.json({ message: '订单信息已更新' });
+  const dateChanged = oldDate !== book_date;
+  res.json({
+    message: dateChanged ? `订单信息已更新，已移至 ${book_date}` : '订单信息已更新',
+    date_changed: dateChanged,
+    old_date: oldDate,
+    new_date: book_date
+  });
 });
 
 // Admin: next week booking volume

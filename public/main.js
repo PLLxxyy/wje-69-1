@@ -185,7 +185,11 @@ async function saveOrderEdit(id){
     const r=await fetch(`/api/orders/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     const j=await r.json();
     if(r.ok){
-      showToast(j.message||'修改成功！');
+      let msg=j.message||'修改成功！';
+      if(j.date_changed){
+        msg=`订单已成功修改，已从 ${j.old_date} 移至 ${j.new_date}`;
+      }
+      showToast(msg);
       editingOrderId=null;
       refreshCurrentDay();
     }else{
