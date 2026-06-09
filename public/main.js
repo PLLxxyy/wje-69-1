@@ -72,11 +72,50 @@ async function showDayOrders(dateStr){
 }
 function closeDayDetail(){document.getElementById('dayOverlay').classList.add('hidden');}
 
+let editingOrderId=null;
 function renderOrderCard(o){
   const nearDate=new Date(o.book_date);const today=new Date();today.setHours(0,0,0,0);
   const diff=Math.ceil((nearDate-today)/(86400000));
   const urgency=diff>=0&&diff<=3?'color:var(--wedding);font-weight:700':'';
-  return `<div class="order-card ${o.purpose}">
+  const isEditing=editingOrderId===o.id;
+  if(isEditing){
+    return `<div class="order-card ${o.purpose}" id="order-card-${o.id}">
+      <div class="order-meta">
+        <span class="name">编辑订单 #${o.id}</span>
+        <span class="badge badge-${o.status}">${STATUS_LABELS[o.status]}</span>
+      </div>
+      <div class="edit-form">
+        <div class="form-row">
+          <div class="form-group"><label>姓名 *</label><input type="text" id="edit-name-${o.id}" value="${o.customer_name}" required></div>
+          <div class="form-group"><label>手机号 *</label><input type="tel" id="edit-phone-${o.id}" value="${o.phone}" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>预约日期 *</label><input type="date" id="edit-date-${o.id}" value="${o.book_date}" required></div>
+          <div class="form-group"><label>用途 *</label>
+            <select id="edit-purpose-${o.id}" required>
+              <option value="wedding" ${o.purpose==='wedding'?'selected':''}>婚礼</option>
+              <option value="opening" ${o.purpose==='opening'?'selected':''}>开业</option>
+              <option value="birthday" ${o.purpose==='birthday'?'selected':''}>生日</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>预算下限 (元)</label><input type="number" id="edit-bmin-${o.id}" min="0" value="${o.budget_min}"></div>
+          <div class="form-group"><label>预算上限 (元)</label><input type="number" id="edit-bmax-${o.id}" min="0" value="${o.budget_max}"></div>
+        </div>
+        <div class="form-group"><label>特殊要求</label><textarea id="edit-req-${o.id}" rows="2">${o.requirements||''}</textarea></div>
+      </div>
+      <div class="timestamps">
+        <span>创建时间: ${o.created_at}</span>
+        ${o.confirmed_at?`<span>确认时间: ${o.confirmed_at}</span>`:''}
+      </div>
+      <div class="order-actions">
+        <button class="btn-confirm" onclick="saveOrderEdit(${o.id})">保存</button>
+        <button class="btn-reject" onclick="cancelOrderEdit()">取消</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="order-card ${o.purpose}" id="order-card-${o.id}">
     <div class="order-meta">
       <span class="name">${o.customer_name}</span>
       <span class="badge badge-${o.purpose}">${PURPOSE_LABELS[o.purpose]}</span>
@@ -85,10 +124,15 @@ function renderOrderCard(o){
       <span>${o.phone}</span>
     </div>
     <div style="font-size:13px;color:#666">预算: ¥${o.budget_min}-¥${o.budget_max} | 要求: ${o.requirements||'无'}</div>
+    <div class="timestamps">
+      <span>创建: ${o.created_at}</span>
+      ${o.confirmed_at?`<span>确认: ${o.confirmed_at}</span>`:''}
+    </div>
     <div class="order-actions">
       ${o.status==='pending'?`<button class="btn-confirm" onclick="confirmOrder(${o.id})">确认接单</button><button class="btn-reject" onclick="rejectOrder(${o.id})">拒绝</button>`:''}
       ${o.status==='making'?`<button class="btn-shipping" onclick="updateStatus(${o.id},'shipping')">开始配送</button>`:''}
       ${o.status==='shipping'?`<button class="btn-done-btn" onclick="updateStatus(${o.id},'done')">完成</button>`:''}
+      ${o.status!=='pending'?`<button class="btn-edit" onclick="startEditOrder(${o.id})">编辑</button>`:''}
     </div>
   </div>`;
 }
@@ -111,6 +155,43 @@ function refreshCurrentDay(){
   const match=title.textContent.match(/(\d{4}-\d{2}-\d{2})/);
   if(match)showDayOrders(match[1]);
   renderCalendar();
+}
+function startEditOrder(id){
+  editingOrderId=id;
+  const title=document.getElementById('overlayTitle');
+  const match=title.textContent.match(/(\d{4}-\d{2}-\d{2})/);
+  if(match)showDayOrders(match[1]);
+}
+function cancelOrderEdit(){
+  editingOrderId=null;
+  const title=document.getElementById('overlayTitle');
+  const match=title.textContent.match(/(\d{4}-\d{2}-\d{2})/);
+  if(match)showDayOrders(match[1]);
+}
+async function saveOrderEdit(id){
+  const data={
+    customer_name:document.getElementById('edit-name-'+id).value.trim(),
+    phone:document.getElementById('edit-phone-'+id).value.trim(),
+    book_date:document.getElementById('edit-date-'+id).value,
+    purpose:document.getElementById('edit-purpose-'+id).value,
+    budget_min:Number(document.getElementById('edit-bmin-'+id).value)||0,
+    budget_max:Number(document.getElementById('edit-bmax-'+id).value)||0,
+    requirements:document.getElementById('edit-req-'+id).value.trim()
+  };
+  if(!data.customer_name||!data.phone||!data.book_date||!data.purpose){
+    showToast('请填写必填项',true);return;
+  }
+  try{
+    const r=await fetch(`/api/orders/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json();
+    if(r.ok){
+      showToast(j.message||'修改成功！');
+      editingOrderId=null;
+      refreshCurrentDay();
+    }else{
+      showToast(j.error||'修改失败',true);
+    }
+  }catch(e){showToast('网络错误',true);}
 }
 
 // Analytics

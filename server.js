@@ -123,6 +123,22 @@ app.post('/api/orders/:id/reject', (req, res) => {
   res.json({ message: `已拒绝 ${order.customer_name} 的订单` });
 });
 
+// Admin: update order info (customer info, date, etc.)
+app.put('/api/orders/:id', (req, res) => {
+  const { customer_name, phone, book_date, purpose, budget_min, budget_max, requirements } = req.body;
+  if (!customer_name || !phone || !book_date || !purpose) {
+    return res.status(400).json({ error: '请填写必填项' });
+  }
+  const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(req.params.id);
+  if (!order) return res.status(404).json({ error: '订单不存在' });
+  db.prepare(`UPDATE orders SET customer_name = ?, phone = ?, book_date = ?, purpose = ?, budget_min = ?, budget_max = ?, requirements = ? WHERE id = ?`).run(
+    customer_name, phone, book_date, purpose,
+    budget_min || 0, budget_max || 0, requirements || '',
+    req.params.id
+  );
+  res.json({ message: '订单信息已更新' });
+});
+
 // Admin: next week booking volume
 app.get('/api/analytics/next-week', (req, res) => {
   const today = new Date();
